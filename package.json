@@ -1,0 +1,56 @@
+{
+  "name": "@respeak/project-atlas",
+  "version": "0.1.0",
+  "description": "Every screen of a web app, captured from the running app, as a map you can walk.",
+  "keywords": [
+    "screenshots",
+    "visual-diff",
+    "sitemap",
+    "user-stories",
+    "playwright",
+    "cli",
+    "claude-code"
+  ],
+  "license": "MIT",
+  "author": "Respeak",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/respeak-io/project-atlas.git"
+  },
+  "homepage": "https://github.com/respeak-io/project-atlas#readme",
+  "bugs": "https://github.com/respeak-io/project-atlas/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "atlas": "src/cli.mjs"
+  },
+  "files": [
+    "THIRD-PARTY-NOTICES",
+    "dist",
+    "docs",
+    "skill",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "vite viewer",
+    "build": "vite build viewer",
+    "typecheck": "tsc --noEmit && tsc -p viewer --noEmit",
+    "test": "vitest run",
+    "prepack": "vite build viewer"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,202 @@
+/* `--mark`: what differs. The amber for text is too dark for that in the light. */
+.ch { position: relative; display: flex; height: 100%; --mark: color-mix(in oklab, var(--warn) 50%, #f5a623); }
+.ch-nil { flex: 1; min-width: 0; display: grid; height: 100%; }
+
+/* ---- what is compared ---- */
+.ch-side { position: relative; flex: none; display: flex; flex-direction: column; width: 288px; min-height: 0; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 60%, var(--ground)); }
+.ch-top { position: relative; z-index: 2; flex: none; padding: 11px 16px 13px; border-bottom: 1px solid var(--line); }
+.ch-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ch-title { min-width: 0; font-size: 13.5px; font-weight: 650; letter-spacing: -0.008em; }
+.ch-title span { margin-left: 2px; color: var(--quiet); font-size: 11.5px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+.ch-top .ib { margin-right: -7px; }
+.ch-progress { color: var(--quiet); font-size: 11.5px; white-space: nowrap; }
+.ch-stamps { display: inline-flex; align-items: center; gap: 4px; min-width: 0; text-decoration: none; white-space: nowrap; }
+.ch-stamps:hover, .ch-stamps[aria-expanded='true'] { text-decoration: underline; }
+.ch-stamps .icon { color: var(--faint); }
+.ch-mini { display: block; margin-top: 11px; padding: 0; border: 0; border-radius: 5px; background: none; transition: filter var(--ms-hover); }
+.ch-mini:hover { filter: brightness(1.12); }
+.ch-mini:focus-visible { outline-offset: 3px; }
+.where { display: block; }
+/* On the edge, where it takes no line: the list below must not move when all is done. */
+.ch-top progress { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; border: 0; background: transparent; appearance: none; transition: opacity 340ms; }
+.ch-top progress.is-done { opacity: 0; }
+.ch-top progress::-webkit-progress-bar { background: transparent; }
+.ch-top progress::-webkit-progress-value { background: var(--mark); }
+.ch-top progress::-moz-progress-bar { background: var(--mark); }
+
+.ch-about { top: 62px; left: 8px; width: 300px; padding: 13px 15px; color: var(--quiet); line-height: 1.5; }
+.ch-about dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; }
+.ch-about dd { color: var(--ink); font-weight: 600; }
+.ch-about dd span { display: block; overflow: hidden; color: var(--quiet); font-weight: 400; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.ch-about p { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); }
+.ch-about p + p { padding-top: 0; border: 0; }
+.ch-about .btn { width: 100%; margin-top: 12px; }
+.ch-filter { top: 40px; right: 9px; width: 230px; }
+.ch-filter .seg { display: flex; margin: 3px 3px 6px; }
+.ch-filter .seg > button { flex: 1; justify-content: center; }
+.ch-filter .seg + .seg { margin-top: 0; }
+.ch-filter .item:disabled { color: var(--faint); }
+.ch-filter .item:disabled:hover { background: none; }
+.ch-filter .item > .icon { width: 13px; color: var(--quiet); }
+.ch-filter .item > .dot { margin: 0 3px; }
+.ch-filter > .item { margin-top: 5px; }
+.ch-filter > .item[aria-pressed='true'] { background: var(--wash); color: var(--route-ink); }
+
+/* ---- the list ---- */
+.ch-list { position: relative; flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; padding: 0 8px 24px; }
+.ch-list h3 { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 7px; margin: 0 -8px; padding: 11px 16px 6px; background: color-mix(in srgb, var(--panel) 60%, var(--ground)); font-size: 11.5px; font-weight: 650; }
+/* A commit: its subject on one line, and who and when below it. */
+.ch-list .ch-commit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-top: 12px; }
+.ch-list[data-order='commit'] h3 .n { margin-left: auto; }
+.ch-who { grid-column: 1 / -1; overflow: hidden; color: var(--quiet); font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.ch-of, .ch-idle ul { display: grid; gap: 1px; padding: 0 8px 6px; color: var(--quiet); font-size: 11px; }
+.ch-of li, .ch-idle li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-idle { margin-top: 14px; padding: 9px 0 0; border-top: 1px solid var(--line); }
+.ch-idle summary { padding: 2px 8px 6px; color: var(--quiet); cursor: pointer; }
+.ch-only { display: flex; justify-content: space-between; gap: 10px; padding: 10px 8px 0; color: var(--quiet); }
+.ch-none { padding: 18px 8px; color: var(--quiet); }
+.ch-none .link { font-size: inherit; }
+.ch-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 8px 0 6px; border: 0; border-radius: 9px; background: none; text-align: left; scroll-margin: 52px 0 12px; transition: background var(--ms-hover); }
+.ch-item:hover { background: var(--field); }
+.ch-item[aria-current] { background: var(--picked); box-shadow: inset 2px 0 0 var(--route); }
+/* The same screen under another commit. */
+.ch-item.is-also { background: var(--field); }
+.ch-item:focus-visible { outline-offset: -2px; }
+.ch-pic { flex: none; display: grid; place-items: center; width: 50px; height: 34px; }
+.ch-pic .vp-thumb { max-width: 100%; height: 100%; }
+.ch-pic:is(.is-phone, .is-tablet) .vp-thumb { border-radius: 4px; }
+/* A page, and where on it the part lies. */
+.ch-sketch { position: relative; width: 34px; height: 26px; border-radius: 4px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line-strong); overflow: hidden; }
+.ch-sketch i { position: absolute; background: var(--mark); }
+.ch-item-text { flex: 1; min-width: 0; }
+.ch-item b { display: block; overflow: hidden; font-weight: 580; text-overflow: ellipsis; white-space: nowrap; }
+.ch-item-text > span { display: flex; align-items: center; gap: 5px; color: var(--quiet); font-size: 11px; }
+.ch-in { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-item .icon { color: var(--faint); }
+.ch-known { display: inline-flex; align-items: center; gap: 3px; margin-left: 3px; }
+.ch-known.is-open, .ch-known.is-open .icon { color: var(--warn); }
+.ch-much { flex: none; display: grid; justify-items: end; gap: 4px; width: 44px; color: var(--quiet); font-size: 11px; white-space: nowrap; }
+.ch-much i { width: 100%; height: 3px; border-radius: 2px; background: var(--mark); transform-origin: 100% 0; }
+/* By size the group already says it. */
+.ch-list[data-order='size'] :is(.is-new, .is-removed) { display: none; }
+.ch-held { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 3; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--raised); box-shadow: var(--shadow); font-size: 11.5px; pointer-events: none; }
+
+/* ---- before and after ---- */
+.ch-main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; container: ch-main / inline-size; }
+.ch-head { flex: none; display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 10px 14px 6px 24px; }
+.ch-back.ib { display: none; }
+.ch-name { flex: 1; min-width: 0; }
+.ch-name h2 { overflow: hidden; font-size: 16px; font-weight: 680; line-height: 1.35; letter-spacing: -0.014em; text-overflow: ellipsis; white-space: nowrap; }
+.ch-place { display: flex; align-items: center; gap: 6px; color: var(--quiet); }
+.ch-place .n { margin-left: 4px; white-space: nowrap; }
+.ch-place .icon { color: var(--faint); }
+.ch-place .ib { width: 20px; height: 20px; margin: -2px 0; border-radius: 5px; }
+.ch-place .ib + .n { margin-left: -2px; }
+.ch-place .n + .ib { margin-left: -4px; }
+.ch-most { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; color: var(--warn); font-size: 11px; font-weight: 550; white-space: nowrap; }
+/* Which commits changed it. A few lines at most, the pictures need the room. */
+.ch-by { flex: none; display: grid; gap: 3px; max-height: 118px; overflow: auto; padding: 0 24px 6px; color: var(--quiet); line-height: 1.5; }
+.ch-by > li { display: flex; gap: 7px; min-width: 0; }
+.ch-by > li > .icon { margin-top: 2.5px; color: var(--faint); }
+.ch-by > li > div { min-width: 0; overflow-wrap: anywhere; }
+.ch-by b { margin-right: 5px; color: var(--ink); font-weight: 580; }
+.ch-by .link { font-size: inherit; }
+.ch-by .ch-also { display: block; padding-left: 20px; }
+.ch-when { white-space: nowrap; }
+.ch-sha { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; text-decoration: none; }
+.ch-sha .icon { color: var(--faint); }
+.ch-does { flex: none; display: flex; align-items: center; gap: 7px; }
+.ch-does .ib + .ib { margin-left: -5px; }
+.ch-does .ib.is-telling { position: relative; }
+.ch-does .ib.is-telling::after { content: ''; position: absolute; right: 5px; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--ground); }
+/* What lies on the pictures is on or off; the accent is for what is chosen. */
+.ch-does .btn { border-color: transparent; background: none; color: var(--quiet); }
+.ch-does .btn:hover:enabled { background: var(--field); color: var(--ink); }
+.ch-does .btn[aria-pressed='true'] { border-color: var(--line-strong); background: var(--field); color: var(--ink); }
+.ch-does .btn[aria-pressed='true'] .icon { color: var(--mark); }
+.ch-does .btn[aria-pressed='true'][data-key='L'] .icon { color: var(--quiet); }
+.ch-join { display: flex; }
+.ch-join .ib { width: 26px; border: 1px solid var(--line-strong); border-left: 0; border-radius: 0 var(--r) var(--r) 0; background: var(--field); }
+.ch-join .btn[aria-pressed='false'] + .ib { border-color: transparent; background: none; }
+.ch-join .btn:has(+ .ib:not([hidden])) { border-radius: var(--r) 0 0 var(--r); }
+@container ch-main (max-width: 880px) {
+  .ch-does .btn { width: 30px; padding: 0; }
+  .ch-does .btn .l { display: none; }
+}
+@container ch-main (max-width: 700px) {
+  .ch-does .seg .icon + .l { display: none; }
+  .ch-head { gap: 10px; padding-left: 18px; }
+}
+
+.ch-body { flex: 1; min-height: 0; display: flex; }
+.ch-stage { flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ch-pair { display: flex; align-items: flex-end; gap: 28px; padding-bottom: 14px; }
+.ch-pane figcaption { display: flex; justify-content: space-between; height: 30px; padding: 4px 2px 0; }
+.ch-pane:is(.is-phone, .is-tablet) figcaption { height: 34px; }
+.ch-tag { color: var(--quiet); font-size: 11.5px; }
+.ch-tag b { color: var(--ink); font-weight: 620; }
+.ch-win { position: relative; border-radius: 8px; box-shadow: 0 0 0 1px var(--line-strong), 0 18px 50px -18px rgb(0 0 0 / 0.5); }
+.ch-pane:is(.is-phone, .is-tablet) .ch-win { border-radius: 20px; box-shadow: 0 0 0 5px var(--bezel), 0 0 0 6px var(--line-strong), 0 18px 50px -18px rgb(0 0 0 / 0.5); }
+.ch-scroll { position: absolute; inset: 0; overflow: hidden auto; border-radius: inherit; scrollbar-width: none; }
+.ch-scroll:focus-visible { outline-offset: 7px; }
+/* Where one page is shorter than the other there is nothing, and that shall show. */
+.ch-full { position: relative; background: repeating-linear-gradient(135deg, transparent 0 7px, var(--line) 7px 8px), var(--field); }
+.ch-sheet { position: absolute; left: 0; top: 0; }
+.ch-stage.is-away .ch-win { visibility: hidden; }
+.ch-marks, .ch-left { position: absolute; inset: 0; pointer-events: none; }
+.ch-marks i { position: absolute; border-radius: 5px; box-shadow: inset 0 0 0 2px var(--mark), 0 0 0 3px color-mix(in srgb, var(--mark) 28%, transparent); animation: appear 240ms ease-out; }
+/* On a picture of any colour, and what lies under it can still be read. */
+.ch-left { background: repeating-linear-gradient(135deg, rgb(20 26 34 / 0.24) 0 1px, rgb(255 255 255 / 0.24) 1px 2px, transparent 2px 6px), rgb(126 134 146 / 0.2); }
+.ch-why { display: flex; align-items: center; gap: 8px; max-width: 560px; margin: 0 24px 4px; color: var(--quiet); }
+.ch-why .icon { color: var(--warn); }
+
+/* The whole page beside the window: what of it is seen, and where on it something differs. */
+.ch-ruler { position: relative; align-self: stretch; width: 8px; margin: 30px 0 0 -14px; border-radius: 4px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; touch-action: none; }
+.ch-ruler::before { content: ''; position: absolute; inset: 0 -6px; }
+.ch-ruler i { position: absolute; left: 2px; right: 2px; min-height: 3px; border-radius: 2px; background: var(--mark); }
+.ch-ruler .ch-seen { left: 0; right: 0; border-radius: 4px; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+
+.ch-pane.is-slide .ch-win { cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.is-slide .is-before { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.is-slide .ch-marks.is-after { clip-path: inset(0 0 0 var(--cut)); }
+.ch-cut { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: var(--route); }
+.ch-cut b { position: absolute; left: 1px; top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: var(--route); color: var(--on); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.55), 0 4px 14px rgb(0 0 0 / 0.4); }
+.ch-cut:focus-visible { outline: none; }
+.ch-cut:focus-visible b { outline: 2px solid var(--route); outline-offset: 5px; }
+
+.ch-pane.is-flip .ch-win { cursor: pointer; user-select: none; }
+.is-flip:not(.is-flipped) .is-before, .is-flip.is-flipped .is-after { visibility: hidden; }
+.is-flip figcaption { justify-content: flex-start; gap: 4px; }
+.is-flip .ch-tag { height: 22px; margin: -3px 0 0; padding: 2px 9px; border-radius: var(--r); }
+.is-flip .ch-tag:not(.is-on) b { color: var(--quiet); }
+.is-flip .ch-tag.is-on { background: var(--raised); box-shadow: 0 0 0 1px var(--line-strong); }
+.ch-hint { position: absolute; left: 50%; bottom: 14px; padding: 5px 11px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel); box-shadow: var(--shadow); color: var(--quiet); font-size: 11.5px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+
+.ch-facts { flex: none; width: 256px; overflow: auto; padding: 14px 16px; border-left: 1px solid var(--line); background: var(--panel); }
+.ch-facts:focus-visible { outline-offset: -2px; }
+.ch-facts h3 { margin-bottom: 7px; font-size: 11.5px; font-weight: 650; }
+.ch-found { display: grid; gap: 12px; margin-bottom: 20px; }
+.ch-found li { display: grid; gap: 1px; overflow-wrap: anywhere; }
+.ch-status { font-weight: 600; }
+.ch-status .quiet { font-weight: 400; }
+.ch-status.is-open, .ch-status.is-partly { color: var(--warn); }
+.ch-status.is-fixed { color: var(--good); }
+.ch-measured { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; }
+.ch-measured dt { color: var(--quiet); }
+.ch-measured .is-better { color: var(--good); }
+.ch-measured .is-worse { color: var(--bad); }
+
+@media (max-width: 1080px) {
+  .ch-side { width: 256px; }
+  .ch-top { padding-inline: 14px; }
+}
+/* No room beside the list: the comparison covers it. */
+@media (max-width: 719px) {
+  .ch-side { width: 100%; border-right: 0; }
+  .ch-main { display: none; }
+  .ch.is-open .ch-main { display: flex; }
+  .ch.is-open .ch-side { display: none; }
+  .ch-back.ib { display: inline-grid; margin-left: -8px; }
+  .ch-head { padding: 8px 8px 6px 14px; }
+  .ch-facts { position: absolute; z-index: 3; right: 8px; top: 56px; max-height: 70%; border: 1px solid var(--line-strong); border-radius: var(--r-panel); box-shadow: var(--shadow); }
+}

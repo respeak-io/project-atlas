@@ -1,0 +1,119 @@
+.st { display: flex; height: 100%; --gap: 116px; }
+
+/* ---- the list ---- */
+.st-side { flex: none; width: 264px; overflow: auto; padding: 14px 8px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 60%, var(--ground)); }
+.st-side-name { padding: 0 9px 8px; color: var(--quiet); font-size: 11px; font-weight: 600; }
+.st-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; width: 100%; margin-bottom: 2px; padding: 9px 9px 11px; border: 0; border-radius: 9px; background: none; text-align: left; transition: background var(--ms-hover); }
+.st-pick:hover { background: var(--field); }
+.st-pick[aria-current] { background: var(--picked); box-shadow: inset 2px 0 0 var(--route); }
+.st-pick:focus-visible { outline-offset: -2px; }
+.st-pick b { font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.st-pick .n { line-height: 17px; }
+.st-pick[aria-current] :is(.n, .st-who) { color: var(--quiet); }
+.st-who { grid-column: 1 / -1; color: var(--quiet); font-size: 11px; }
+/* One bead for each step, as many as there are: with many of them the string gets shorter. */
+.st-beads { grid-column: 1 / -1; display: flex; align-items: center; margin-top: 7px; overflow: hidden; }
+.st-beads i { flex: 0 1 18px; display: flex; align-items: center; min-width: 5px; }
+.st-beads i:first-child { flex: none; width: 5px; }
+.st-beads i::before { content: ''; flex: 1; height: 1px; margin: 0 4px; background: var(--line-strong); }
+.st-beads i:first-child::before { display: none; }
+.st-beads i::after { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); opacity: 0.7; }
+.st-beads .is-past::after { background: var(--route); opacity: 1; }
+.st-beads .is-past::before { background: color-mix(in srgb, var(--route) 60%, transparent); }
+
+/* ---- the story ---- */
+.st-main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.st-head { position: relative; z-index: 2; flex: none; display: flex; align-items: center; gap: 16px; padding: 13px 14px 11px 24px; }
+.st-head-text { position: relative; flex: 1; min-width: 0; }
+.st-name { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 680; line-height: 1.35; letter-spacing: -0.014em; }
+.st-name > span:first-child, .st-head p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-by::after { content: '·'; margin: 0 6px; color: var(--faint); }
+.st-by:last-child::after { display: none; }
+.st-by { color: var(--ink); }
+.st-draft { flex: none; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 5px; color: var(--warn); font-size: 10.5px; font-weight: 600; line-height: 16px; letter-spacing: 0; }
+.st-open { display: none; max-width: 100%; margin: 0 -7px; padding: 0 7px; border: 0; border-radius: var(--r); background: none; text-align: left; }
+.st-open:hover { background: var(--field); }
+.st-open .icon { color: var(--quiet); }
+.st-menu { top: 28px; left: -8px; width: min(300px, calc(100vw - 24px)); max-height: 60vh; overflow: auto; }
+.st-note { flex: none; margin: 0 24px 6px; color: var(--quiet); }
+.st-note .link { font-size: inherit; }
+
+.st-rail { flex: 1; min-height: 0; overflow: auto hidden; scrollbar-width: none; display: flex; align-items: center; }
+.st-rail:focus-visible { outline: 2px solid var(--route); outline-offset: -3px; border-radius: 8px; }
+.st-track { display: flex; gap: var(--gap); margin: 0 auto; padding: 8px 32px 12px; }
+.st-none { padding: 24px; color: var(--quiet); }
+.st-step { position: relative; flex: none; width: var(--w, 300px); }
+.st-win { position: relative; display: block; width: 100%; height: var(--h, 600px); padding: 0; border: 0; border-radius: 8px; background: var(--field); opacity: 0.45; box-shadow: 0 0 0 1px var(--line-strong), 0 14px 40px -18px rgb(0 0 0 / 0.5); transition: opacity 220ms, box-shadow 220ms; }
+.is-past .st-win { opacity: 0.62; }
+.st-win:hover { opacity: 0.85; }
+.is-now .st-win { opacity: 1; box-shadow: 0 0 0 2.5px var(--route), 0 18px 50px -18px rgb(0 0 0 / 0.6); }
+.st-win:focus-visible { outline-offset: 5px; }
+.st-track.is-phone .st-win { border-radius: 20px; box-shadow: 0 0 0 5px var(--bezel), 0 0 0 6px var(--line-strong), 0 14px 40px -18px rgb(0 0 0 / 0.5); }
+.st-track.is-phone .is-now .st-win { box-shadow: 0 0 0 5px var(--bezel), 0 0 0 7.5px var(--route), 0 18px 50px -18px rgb(0 0 0 / 0.6); }
+.st-track.is-phone .st-win:focus-visible { outline-offset: 10px; }
+.st-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.st-clip .vp-pic { position: absolute; left: 0; }
+.is-away .st-win { visibility: hidden; }
+.st-bar { position: absolute; right: 3px; width: 3px; border-radius: 2px; background: rgb(120 128 140 / 0.75); }
+.st-lost { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--quiet); }
+.st-press { position: absolute; box-sizing: content-box; margin: -4px; padding: 4px; border-radius: 9px; box-shadow: 0 0 0 2.5px var(--route), 0 0 0 5px color-mix(in srgb, var(--route) 25%, transparent); }
+/* What tells a screen from the look-alike before it. Nobody walked this, so not the colour of the route. */
+.st-new { position: absolute; border-radius: 7px; outline: 1.5px dashed #59616c; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85); }
+.st-new > span { position: absolute; right: 0; bottom: calc(100% + 5px); padding: 1px 7px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.st-new.is-top > span { top: calc(100% + 5px); bottom: auto; }
+.is-missing .st-win { display: grid; place-items: center; padding: 16px; background: none; box-shadow: none !important; outline: 1.5px dashed var(--line-strong); color: var(--quiet); text-align: center; opacity: 1; }
+
+.st-cap { display: flex; align-items: center; gap: 9px; margin-top: 16px; color: var(--quiet); transition: color 220ms; }
+.st-cap b { overflow: hidden; font-size: 13px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.st-num { flex: none; display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--line-strong); font-size: 10.5px; font-weight: 700; }
+.is-past .st-num { background: color-mix(in srgb, var(--route) 14%, transparent); box-shadow: none; color: var(--route-ink); }
+.is-now .st-cap { color: var(--ink); }
+.is-now .st-num { background: var(--route); box-shadow: none; color: var(--on); }
+
+/* From one step to the next, level with the button that was pressed. */
+.st-way { position: absolute; left: 100%; top: calc(var(--h) * var(--y)); width: var(--gap); padding: 0 16px; color: var(--quiet); font-size: 11.5px; line-height: 1.35; text-align: center; }
+.st-arrow { position: relative; display: block; height: 10px; margin: -5px 0 5px; }
+.st-arrow::before, .st-arrow > i { content: ''; position: absolute; left: 0; right: 7px; top: 4px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+.st-arrow > i { visibility: hidden; background: var(--route); transform-origin: 0 0; }
+.st-arrow::after { content: ''; position: absolute; right: 0; top: 0; width: 9px; height: 10px; background: var(--faint); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.is-now .st-arrow > i, .is-past .st-arrow > i { visibility: visible; }
+:is(.is-now, .is-past) > .st-way:not(.is-guess) .st-arrow::after { background: var(--route); }
+.st-way.is-guess .st-arrow > i { display: none; }
+.st-way.is-guess .st-arrow::before { background: repeating-linear-gradient(90deg, var(--faint) 0 3px, transparent 3px 8px); }
+.st-words { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; hyphens: auto; }
+.is-now > .st-way:not(.is-guess) { color: var(--ink); font-weight: 600; }
+
+/* ---- the player ---- */
+.st-foot { flex: none; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 18px 0 14px; border-top: 1px solid var(--line); background: var(--panel); }
+.st-play { width: 84px; height: 32px; margin-right: 6px; border-radius: 9px; font-size: 12.5px; }
+.st-count { min-width: 44px; font-size: 11.5px; text-align: right; }
+.st-line { position: relative; flex: 1; height: 24px; margin: 0 22px 0 26px; --done: 0; }
+.st-line::before, .st-line::after { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 2px; border-radius: 2px; background: var(--line-strong); }
+.st-line::after { background: var(--route); transform: scaleX(var(--done)); transform-origin: 0 0; transition: transform 420ms var(--ease-move); }
+.st-line li { position: absolute; z-index: 1; left: calc(var(--at) * 100%); top: 0; }
+.st-line button { display: grid; place-items: center; width: 24px; height: 24px; margin-left: -12px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.st-line button > span { display: grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--line-strong), 0 0 0 3px var(--panel); color: var(--quiet); font-size: 10px; font-weight: 700; transition: transform var(--ms-hover) var(--ease-out); }
+.st-line button:hover > span { transform: scale(1.18); }
+.st-line .is-past button > span { background: color-mix(in srgb, var(--route) 26%, var(--panel)); box-shadow: 0 0 0 3px var(--panel); color: var(--route-ink); }
+.st-line .is-now button > span { background: var(--route); box-shadow: 0 0 0 3px var(--panel); color: var(--on); transform: scale(1.22); }
+.st-line .is-missing > span { box-shadow: 0 0 0 3px var(--panel); outline: 1.5px dashed var(--faint); outline-offset: -1.5px; }
+.st-line.is-dense button { width: 14px; margin-left: -7px; }
+.st-line.is-dense button > span { min-width: 8px; width: 8px; height: 8px; font-size: 0; }
+
+@media (max-width: 1080px) {
+  .st { --gap: 104px; }
+  .st-side { width: 216px; }
+  .st-track { padding-inline: 24px; }
+}
+@media (max-width: 719px) {
+  .st { --gap: 92px; }
+  .st-side { display: none; }
+  .st-name:not(.st-open) { display: none; }
+  .st-open { display: flex; }
+  .st-head { padding: 9px 8px 8px 16px; }
+  .st-track { padding-inline: 20px; }
+  .st-note { margin-inline: 16px; }
+  .st-foot { padding: 0 12px 0 10px; }
+  .st-line { margin: 0 14px; }
+}
+@media (max-width: 460px) { .st-line { visibility: hidden; } }

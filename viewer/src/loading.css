@@ -1,0 +1,23 @@
+.trouble { display: grid; height: 100%; }
+.load { display: flex; flex-direction: column; height: 100%; animation: appear 200ms ease-out 140ms backwards; }
+.load-in { flex: 1; min-height: 0; display: grid; gap: 6px; padding: 12px; }
+.load-in > .skel { min-width: 0; min-height: 0; }
+/* As the areas of the map lie: never the same, but never a row of equal boxes either. */
+.load-in.is-map { grid-template: 'a a b b b b' 1fr 'a a c c c d' 2.2fr 'e f c c c d' 1.6fr 'e f g g g g' 1.4fr / 1fr 1fr 1fr 1fr 1fr 1.1fr; padding-bottom: 50px; }
+.load-in.is-map > .is-a { grid-area: a; }
+.load-in.is-map > .is-b { grid-area: b; }
+.load-in.is-map > .is-c { grid-area: c; }
+.load-in.is-map > .is-d { grid-area: d; }
+.load-in.is-map > .is-e { grid-area: e / e / e / f; }
+.load-in.is-map > .is-f { grid-area: g; }
+.load-in.is-screens { grid-template: 36px minmax(0, 1fr) 80px / minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr); gap: 14px 40px; padding: 10px 12px 0; }
+.load-in.is-screens > .is-head { grid-column: 2; width: 220px; justify-self: center; }
+.load-in.is-screens > :is(.is-left, .is-right) { height: 62px; align-self: center; }
+.load-in.is-screens > .is-left { grid-area: 2 / 1; }
+.load-in.is-screens > .is-right { grid-area: 2 / 3; }
+.load-in.is-screens > .is-pic { grid-area: 2 / 2; }
+.load-in.is-screens > .is-strip { grid-column: 1 / -1; margin: 0 -12px; border-radius: 0; }
+.load-in:is(.is-stories, .is-changes) { grid-template: minmax(0, 1fr) / 264px repeat(auto-fit, minmax(160px, 1fr)); gap: 40px; padding: 0 40px 0 0; }
+.load-in > .is-list { border-radius: 0; }
+.load-in:is(.is-stories, .is-changes) > .is-pic { margin: 72px 0 88px; }
+@media (max-width: 899px) { .load-in:is(.is-stories, .is-changes) { grid-template-columns: 216px repeat(auto-fit, minmax(160px, 1fr)); } }

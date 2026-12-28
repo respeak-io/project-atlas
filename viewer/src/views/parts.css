@@ -1,0 +1,16 @@
+.vp-thumb { display: block; overflow: hidden; border-radius: 3px; background: var(--field); box-shadow: 0 0 0 1px var(--line); }
+.vp-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+
+.vp-pic { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--raised); }
+.vp-pic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vp-shot { opacity: 0; transition: opacity 0.15s; }
+.is-in > .vp-shot { opacity: 1; }
+
+/* A summary's own triangle looks different in every browser. */
+:is(.vp-fold, .info-finding) > summary { position: relative; padding-left: 15px; list-style: none; cursor: pointer; border-radius: 3px; }
+:is(.vp-fold, .info-finding) > summary::-webkit-details-marker { display: none; }
+:is(.vp-fold, .info-finding) > summary::before { content: ''; position: absolute; left: 2px; top: calc(50% - 3px); width: 5px; height: 5px; border: solid var(--faint); border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate var(--ms-hover); }
+:is(.vp-fold, .info-finding)[open] > summary::before { rotate: 45deg; }
+.vp-fold > summary { padding-block: 4px; color: var(--quiet); }
+.vp-fold > summary:hover { color: var(--ink); }
+.vp-fold-body { padding: 0 0 6px 15px; }

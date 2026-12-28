@@ -1,0 +1,3 @@
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({ test: { include: ['test/**/*.test.{mjs,ts}', 'viewer/src/**/*.test.ts'], testTimeout: 90_000, hookTimeout: 90_000 } })
