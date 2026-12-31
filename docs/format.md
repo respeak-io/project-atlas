@@ -78,9 +78,14 @@ and wherever nobody knows.
 clock, a date, a random id, a QR code. Whole numbers, inside the picture. Left out when there are none.
 At most 2000. How they are found is in [capture.md](capture.md#what-always-differs).
 
+`lines` are the lines of text with such a value in them, where there are other words beside it: `{ x, y, w, h, text,
+look }`, with `…` for the value in `text`, and in `look` the colours and fonts. When two captures have the same line, it
+was only moved by a value that is wider now. Left out when there are none, and in captures from before there were any.
+
 `parts` are the regions a page has in common with others: header, footer, menu, side bar. `key` is the same
 on every screen that shows the same one and tells it from others; `name` is for people. Whole numbers, inside
-the picture; none lies inside another. An empty list when the page has none; left out in captures from before
+the picture; none lies inside another. `over: true`: something lies over some of it, such as a dialog or the veil
+around one. An empty list when the page has none; left out in captures from before
 there were parts, and with `parts: false`. A comparison needs them to say "the footer changed" once, and not on
 every screen.
 
@@ -152,7 +157,7 @@ for the command line and for a viewer that compares by itself ([viewer.md](viewe
 config (`atlas capture --since`). Mostly it was not there yet; it may also have been reached another way.
 
 `shared` lists the parts (header, footer, menu) that differ on several screens, once for each device, with
-the screens that show the difference. `changed` is the largest share of the part's own pixels that differ
+the screens that show the difference, first those where nothing lies over the part. `changed` is the largest share of the part's own pixels that differ
 there. Such a part does not make a screen `changed`: `changed` and `state` of a screen are about the rest of
 it, also when the part has grown and moved everything below. A part that differs on a single screen, or on few
 of those that have it, counts as that screen's own. So it does on a screen where it differs more than twice as
@@ -164,7 +169,7 @@ what (`atlas capture --since <commit> --commits`). `by` then says it for a scree
 entry with several commits means one of these: there is no capture in between. Left out when unknown.
 
 For a screen an entry also has `was` and `now`: how it looked right before and right after. Each is
-`{ shot, thumb, size, varies, parts }` as in `atlas.json`, with paths seen from the folder `diff.json` is in, or null
+`{ shot, thumb, size, varies, lines, parts }` as in `atlas.json`, with paths seen from the folder `diff.json` is in, or null
 where the screen could not be reached. The pictures lie in `commits/<sha>/<screen>/` and go when the next comparison is
 written.
 

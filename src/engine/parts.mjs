@@ -46,6 +46,12 @@ export function collectParts({ named, size, fold = false }) {
     })
   }
 
+  /** Something lies over some of it: a dialog, the veil around one, a message. */
+  const partly = (/** @type {Element} */ el, /** @type {Rect} */ r) => [0.02, 0.25, 0.5, 0.75, 0.98].some((fx) => [0.1, 0.5, 0.9].some((fy) => {
+    const top = document.elementFromPoint(r.x - dx + r.w * fx, r.y - dy + r.h * fy)
+    return !!top && !el.contains(top) && !top.contains(el)
+  }))
+
   const KINDS = /** @type {const} */ ({ header: 'header,[role=banner]', footer: 'footer,[role=contentinfo]', nav: 'nav,[role=navigation]', aside: 'aside,[role=complementary]' })
   const NAMES = { header: 'Header', footer: 'Footer', nav: 'Menu', aside: 'Side bar' }
   const ROLES = { banner: 'header', contentinfo: 'footer', navigation: 'nav', complementary: 'aside' }
@@ -110,7 +116,7 @@ export function collectParts({ named, size, fold = false }) {
     const [l, t] = [Math.max(0, Math.round(v.l + dx)), Math.max(0, Math.round(v.t + dy))]
     const r = { x: l, y: t, w: Math.min(size.w, Math.round(v.r + dx)) - l, h: Math.min(size.h, Math.round(v.b + dy)) - t }
     if (r.w <= 0 || r.h <= 0 || r.w * r.h >= size.w * size.h * 0.8 || !fits(r) || covered(el, r)) return false
-    all.push({ el, part: { key, name, ...r } })
+    all.push({ el, part: { key, name, ...r, ...(partly(el, r) ? { over: true } : {}) } })
     return true
   }
   for (const [name, selector] of Object.entries(named)) {

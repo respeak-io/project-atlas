@@ -170,7 +170,7 @@ export function varyingRules({ locale = 'en-US', base, now = new Date() } = {}) 
  * Runs INSIDE the page, right after `collectSpots` (it uses that one's `__atlasCut`). Self-contained,
  * Playwright sends its source. `marks`: the visible part of everything that varies, in the picture's
  * coordinates, with the rule that found it. `bad`: selectors the browser does not understand.
- * `found`: those that cover something here.
+ * `found`: those that cover something here. `lines`: the lines of text with something of the rules in them.
  *
  * @param {{ rules: Rule[], selectors: string[], fold?: boolean }} o
  */
@@ -218,6 +218,40 @@ export function collectVaries({ rules, selectors, fold = false }) {
     if (through) style === null ? el.removeAttribute('style') : el.setAttribute('style', style)
     return hidden
   }
+  /** @type {({ text: string, look: string } & Rect)[]} */
+  const lines = []
+  /**
+   * The words beside a value that varies move with its width. What is said of them, and how they look, tells a
+   * comparison whether they did anything else. `left`: the text of `nodes` with a NUL for each letter that varies.
+   */
+  const line = (/** @type {DOMRect} */ value, /** @type {string} */ left) => {
+    const looks = new Set()
+    const box = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity }
+    let says = ''
+    for (const m of left.matchAll(/[^\s\0]+|\0+/g)) {
+      for (const { node, from } of nodes) {
+        const [start, end] = [Math.max(m.index, from), Math.min(m.index + m[0].length, from + node.data.length)]
+        if (start >= end) continue
+        const range = document.createRange()
+        range.setStart(node, start - from)
+        range.setEnd(node, end - from)
+        const el = /** @type {Element} */ (node.parentElement)
+        for (const r of range.getClientRects()) {
+          const middle = (r.top + r.bottom) / 2
+          if (!r.width || middle < value.top || middle > value.bottom) continue
+          const v = cut(el, r, 1)
+          // Half of it is cut off, or something lies over it: that would be left out too.
+          if (!v || v.r - v.l < r.width - 1 || !shown(el) || covered(el, v)) return
+          Object.assign(box, { l: Math.min(box.l, v.l), t: Math.min(box.t, v.t), r: Math.max(box.r, v.r), b: Math.max(box.b, v.b) })
+          says += m[0][0] === '\0' ? (says.endsWith('…') ? '' : '…') : `${says && /\s/.test(left[m.index - 1] ?? '') && start === m.index ? ' ' : ''}${left.slice(start, end)}`
+          const c = getComputedStyle(el)
+          looks.add([c.color, c.backgroundColor, c.fontStyle, c.fontWeight, c.fontSize, c.fontFamily, c.textDecorationLine].join(' '))
+        }
+      }
+    }
+    // Alone on its line, its own box is enough.
+    if (says.replace('…', '')) lines.push({ text: says, look: [...looks].join(', '), x: box.l + dx, y: box.t + dy, w: box.r - box.l, h: box.b - box.t })
+  }
   /** `least`: how high and wide what can be seen of it has to be. */
   const mark = (/** @type {string} */ rule, /** @type {string} */ text, /** @type {Element} */ el, /** @type {Iterable<DOMRect>} */ rects, least = 4) => {
     if (!shown(el)) return
@@ -242,6 +276,8 @@ export function collectVaries({ rules, selectors, fold = false }) {
   const read = () => {
     // One that was found already is not looked at again: 127.0.0.1:47600/g/x1y2z3a4 is one address.
     let left = text
+    /** @type {DOMRect[]} */
+    const values = []
     for (const { name, source, flags } of text.trim() ? rules : []) {
       for (const m of left.matchAll(new RegExp(source, flags))) {
         const at = (/** @type {number} */ i, /** @type {boolean} */ end) => {
@@ -251,9 +287,19 @@ export function collectVaries({ rules, selectors, fold = false }) {
         const range = document.createRange()
         range.setStart(...at(m.index, false))
         range.setEnd(...at(m.index + m[0].length, true))
+        const had = marks.length
         mark(name, m[0], /** @type {Element} */ (range.startContainer.parentElement), range.getClientRects())
+        if (marks.length > had) values.push(...range.getClientRects())
         left = left.slice(0, m.index) + '\u0000'.repeat(m[0].length) + left.slice(m.index + m[0].length)
       }
+    }
+    /** @type {DOMRect[]} */
+    const seen = []
+    for (const r of values) {
+      const middle = (r.top + r.bottom) / 2
+      if (seen.some((o) => middle >= o.top && middle <= o.bottom)) continue
+      seen.push(r)
+      line(r, left)
     }
     ;[nodes, text] = [[], '']
   }
@@ -345,7 +391,7 @@ export function collectVaries({ rules, selectors, fold = false }) {
       bad.push(s)
     }
   }
-  return { marks, bad, found }
+  return { marks, lines, bad, found }
 }
 
 const PAD = 2
@@ -382,6 +428,9 @@ export function boxes(rects, size) {
   out.sort((a, b) => a.y - b.y || a.x - b.x)
   return out.length > MOST ? columns(out) : out
 }
+
+/** The lines in whole pixels, as `boxes`. @param {import('../format.mjs').Line[]} lines @param {{ w: number, h: number }} size @returns {import('../format.mjs').Line[]} */
+export const whole = (lines, size) => lines.flatMap(({ text, look, ...r }) => boxes([r], size).map((box) => ({ ...box, text, look }))).slice(0, MOST)
 
 /** A long table: the boxes of one column as one, as long as no row between them goes without. @param {Rect[]} sorted */
 function columns(sorted) {

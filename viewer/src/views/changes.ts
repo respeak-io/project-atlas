@@ -1,4 +1,5 @@
 /** What differs between two captures: a list to go through, and one screen before and after. */
+import { moved } from '../../../src/differ.mjs'
 import './changes.css'
 import { areaDot, button, deviceSwitch, iconButton, nothing, popover, segmented } from '../controls'
 import type { Commit, Finding, Mount, Rect, Screen } from '../ctx'
@@ -691,8 +692,10 @@ export const mountChanges: Mount = (el, ctx) => {
     const full = { w: Math.max(old.size.w, s.size.w), h: Math.max(lift[0] + old.size.h, lift[1] + s.size.h) }
     const win = { w: full.w, h: Math.max(windowOf(ctx, old).h, windowOf(ctx, s).h) }
     const share = (n: number, of: number) => `${(n / of) * 100}%`
+    const lines = moved(old, s)
     const sheets = [a, b].map((p, i) => {
-      const { size, varies = [] } = [old, s][i]
+      const { size, varies: own = [] } = [old, s][i]
+      const varies = [...own, ...lines[i]]
       // Each picture has its own: after a text that got longer they lie elsewhere.
       return h('div', { class: `ch-sheet is-${i ? 'after' : 'before'}`, style: { top: share(lift[i], full.h), width: share(size.w, full.w), height: share(size.h, full.h) } }, p.el,
         varies.length > 0 && h('div', { class: 'ch-left', style: { 'clip-path': shape(varies, size) } }))

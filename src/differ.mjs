@@ -6,12 +6,47 @@ export const NOISE = 0.05
 /**
  * @typedef {import('./format.mjs').Rect} Rect
  * @typedef {import('./format.mjs').Part} Part
- * @typedef {{ url: string, width: number, varies?: Rect[], parts?: Part[] }} Source
+ * @typedef {{ url: string, width: number, varies?: Rect[], lines?: Rect[], parts?: Part[] }} Source
  *   `width`: of the screen in CSS pixels, so a capture with twice the pixels is no change. `varies`:
- *   what differs in every capture, in the same CSS pixels. `parts`: the screen's own, left out when it has none.
+ *   what differs in every capture, in the same CSS pixels. `lines`: from `moved`, left out too and not counted. `parts`: the screen's own, left out when it has none.
  * @typedef {{ key: string, name: string, share: number, whole: number }} PartFound
  *   A part of either picture. `share`: of its own pixels, in percent. `whole`: of the whole picture's.
  */
+
+/**
+ * The lines of either picture in which nothing but a value that varies is different. Another time is a little wider,
+ * and the words beside it move.
+ * @param {Pick<import('./format.mjs').Shown, 'lines'>} was @param {Pick<import('./format.mjs').Shown, 'lines'>} now
+ * @returns {[Rect[], Rect[]]}
+ */
+export function moved(was, now) {
+  /** @type {[Rect[], Rect[]]} */
+  const out = [[], []]
+  const [then, there] = [was, now].map((s) => {
+    /** @type {Map<string, import('./format.mjs').Line[]>} */
+    const by = new Map()
+    for (const l of s.lines ?? []) by.set(`${l.text}\n${l.look}`, [...(by.get(`${l.text}\n${l.look}`) ?? []), l])
+    return by
+  })
+  for (const [key, all] of there) {
+    const old = then.get(key)
+    // With one more or less of the same nobody knows which is which.
+    if (old?.length !== all.length) continue
+    all.forEach((b, i) => {
+      const a = old[i]
+      // Boxes are rounded. Further than it got wider the value has not moved it.
+      if (Math.abs(a.h - b.h) > 2 || Math.abs(a.x - b.x) > Math.abs(a.w - b.w) + 2) return
+      for (const [k, { x, y, w, h }] of [a, b].entries()) out[k].push({ x, y, w, h })
+    })
+  }
+  return out
+}
+
+/** Two screens as `differ` takes them. @param {import('./format.mjs').Shown} was @param {import('./format.mjs').Shown} now @param {readonly string[]} urls @returns {Source[]} */
+export function sourcesOf(was, now, urls) {
+  const lines = moved(was, now)
+  return [was, now].map((s, i) => ({ url: urls[i], width: s.size.w, varies: s.varies, lines: lines[i], parts: s.parts }))
+}
 
 /**
  * Runs in a page, self-contained. The shorter picture counts as different from its end on. The
@@ -176,6 +211,7 @@ export async function differ(sources, where = false) {
       for (const b of boxes.slice(i + 1)) if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) group[first(b.id)] = first(a.id)
     })
     for (const o of boxes) if (wipe(o)) hits.add(o.id)
+    sources.forEach((s, i) => (s.lines ?? []).forEach((r) => under(i, cut[i], r, w, h, lead[i]).forEach(wipe)))
 
     // What stands in the window, or at the lower edge, did not move with the rest: laid the other way it is the same.
     const steps = also.map((other) => Math.round((by - other) * scale) * w).filter(Boolean)
@@ -308,7 +344,7 @@ export async function differ(sources, where = false) {
     const data = await Promise.all(strips.map((c, i) => pixels(i, c, w, tall[i], 0, k)))
     // Nothing to see there: no match and no difference.
     strips.forEach((c, i) => {
-      for (const r of [...hide[i], ...(sources[i].varies ?? [])])
+      for (const r of [...hide[i], ...(sources[i].varies ?? []), ...(sources[i].lines ?? [])])
         for (const { l, t, r: right, b } of under(i, c, r, w, tall[i], 0, k)) for (let row = t; row < b; row++) data[i].fill(0, (row * w + l) * 4, (row * w + right) * 4)
     })
     let best = { score: Infinity, way: ways[0] }

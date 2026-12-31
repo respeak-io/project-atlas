@@ -3,7 +3,8 @@
  * what it wrote.
  *
  * @typedef {{ x: number, y: number, w: number, h: number }} Rect
- * @typedef {Rect & { key: string, name: string }} Part  a region other screens have too: a header, a footer, a menu
+ * @typedef {Rect & { key: string, name: string, over?: true }} Part  a region other screens have too: a header, a footer, a menu. `over`: something lies over some of it
+ * @typedef {Rect & { text: string, look: string }} Line  a line of text with something in it that varies: `text` with … in its place, `look` its colours and fonts
  * @typedef {{ label: string, width: number, height: number, touch: boolean }} Device
  * @typedef {{ id: string, name: string, blurb: string }} Area
  * @typedef {{
@@ -16,7 +17,7 @@
  *   title: string, actor: string | null, locale: string, path: string, journey: string | null, n: number,
  *   size: { w: number, h: number }, window?: number, clipped: boolean, shot: string, thumb: string,
  *   page: string | null, spots: string, checks: Checks | null, notes: string[],
- *   state?: 'dialog' | 'pressed', varies?: Rect[], parts?: Part[] }} Screen
+ *   state?: 'dialog' | 'pressed', varies?: Rect[], lines?: Line[], parts?: Part[] }} Screen
  * @typedef {{
  *   from: string, to: string, via: 'click' | 'link' | null, step: boolean, label: string | null,
  *   rect: Rect | null, count: number, global: boolean, like?: boolean }} Edge
@@ -36,7 +37,7 @@
  *   href: string | null, to: string | null, like?: boolean }} Spot
  * @typedef {{ capturedAt: string, commit: string | null, branch: string | null }} Stamp
  * @typedef {{ sha: string, subject: string, author: string, at: string }} Commit
- * @typedef {Pick<Screen, 'shot' | 'thumb' | 'size' | 'varies' | 'parts'>} Shown  a screen as it was at one commit
+ * @typedef {Pick<Screen, 'shot' | 'thumb' | 'size' | 'varies' | 'lines' | 'parts'>} Shown  a screen as it was at one commit
  * @typedef {{ commits: string[], was?: Shown | null, now?: Shown | null }} Cause  one change: the commit that made it, or several when
  *   only one of these can have. `was` and `now`: the screen right before and right after, null where it was not to be reached
  * @typedef {{ key: string, name: string, device: string, screens: string[], changed: number, by?: Cause[] }} Shared
@@ -77,6 +78,7 @@ export function problems(a) {
     if (s.actor && !a.actors[s.actor]) out.push(`screen ${s.id}: no actor ${s.actor}`)
     if (!(s.size?.w > 0 && s.size?.h > 0)) out.push(`screen ${s.id}: no size`)
     if (s.varies !== undefined && !(Array.isArray(s.varies) && s.varies.every((r) => [r?.x, r?.y, r?.w, r?.h].every(Number.isFinite)))) out.push(`screen ${s.id}: varies is not a list of boxes`)
+    if (s.lines !== undefined && !(Array.isArray(s.lines) && s.lines.every((l) => typeof l?.text === 'string' && typeof l.look === 'string' && [l.x, l.y, l.w, l.h].every(Number.isFinite)))) out.push(`screen ${s.id}: lines is not a list of boxes with text`)
     if (s.parts !== undefined && !(Array.isArray(s.parts) && s.parts.every((p) => p?.key && typeof p.key === 'string' && typeof p.name === 'string' && [p.x, p.y, p.w, p.h].every(Number.isFinite)))) out.push(`screen ${s.id}: parts is not a list of named boxes`)
     for (const k of /** @type {const} */ (['shot', 'thumb', 'page', 'spots']))
       if (s[k] && /^([/\\]|[a-z]+:)|\.\.|\\/i.test(s[k])) out.push(`screen ${s.id}: ${k} leaves the atlas`)

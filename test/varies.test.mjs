@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { chromium } from 'playwright'
-import { differ, NOISE } from '../src/differ.mjs'
+import { differ, NOISE, sourcesOf } from '../src/differ.mjs'
 import { collectSpots } from '../src/engine/spots.mjs'
-import { boxes, collectVaries, MOST, oneOf, varyingRules } from '../src/engine/varies.mjs'
+import { boxes, collectVaries, MOST, oneOf, varyingRules, whole } from '../src/engine/varies.mjs'
 import { excerpt, nameThem } from '../src/steady.mjs'
 
 /** @type {import('playwright').Browser} */
@@ -327,6 +327,67 @@ describe('comparing with boxes', () => {
   test('where they differ', async () => {
     const { places } = await compared([{ dark: [] }, { dark: [[20, 20, 10, 10], [32, 20, 4, 10], [150, 60, 20, 20]], varies: [box([140, 50, 40, 40])] }], true)
     expect(places).toEqual([box([20, 20, 16, 10])])
+  })
+})
+
+describe('the words beside a value', () => {
+  /** Two pages as the capture takes them, compared. */
+  const both = async (/** @type {string[]} */ ...pages) => {
+    const page = await browser.newPage({ viewport: { width: 900, height: 200 }, deviceScaleFactor: 2 })
+    try {
+      const shots = []
+      for (const html of pages) {
+        await page.setContent(`<style>body{margin:0;font:16px/24px sans-serif}div{padding:8px}</style>${html}`)
+        const png = (await page.screenshot()).toString('base64')
+        await page.evaluate(collectSpots, { fold: true, height: 200 })
+        const got = await page.evaluate(collectVaries, { rules: varyingRules({ locale: 'de-DE', base, now }), selectors: [], fold: true })
+        const size = { w: 900, h: 200 }
+        shots.push({ shot: `data:image/png;base64,${png}`, thumb: '', size, varies: boxes(got.marks, size), lines: whole(got.lines, size) })
+      }
+      const [a, b] = shots
+      const found = /** @type {any} */ (await page.evaluate(differ, sourcesOf(a, b, [a.shot, b.shot])))
+      const bare = /** @type {any} */ (await page.evaluate(differ, [a, b].map((s) => ({ url: s.shot, width: 900, varies: s.varies }))))
+      return { share: found.share, bare: bare.share, lines: shots.map((s) => s.lines.map((l) => l.text)) }
+    } finally {
+      await page.close()
+    }
+  }
+  const strip = (/** @type {string} */ time, o = {}) => {
+    const { css = '', behind = 'Was du hier eingibst, wird mit ihr gelöscht.', more = '' } = /** @type {Record<string, string>} */ (o)
+    return `<div style="${css}"><b>Deine Kopie läuft am 24.12.2026, ${time} ab.</b> <span>${behind}</span></div>${more}`
+  }
+
+  test('they move with it, to the right, to both sides or to the left, and that is no change', async () => {
+    for (const align of ['left', 'center', 'right']) {
+      const got = await both(strip('11:11', { css: `text-align:${align}` }), strip('20:48', { css: `text-align:${align}` }))
+      expect(got.lines[0], align).toEqual(['Deine Kopie läuft am… ab. Was du hier eingibst, wird mit ihr gelöscht.'])
+      expect(got.bare, align).toBeGreaterThan(NOISE)
+      expect(got.share, align).toBe(0)
+    }
+  })
+
+  test('another word, colour or place is one', async () => {
+    const was = strip('11:11')
+    for (const now of [strip('20:48', { behind: 'Was du hier eingibst, wird mit ihr behalten.' }), strip('20:48', { css: 'color:#c00' }), strip('20:48', { css: 'padding-left:60px' }), strip('20:48', { css: 'font-size:18px' })])
+      expect((await both(was, now)).share, now).toBeGreaterThan(NOISE)
+  })
+
+  test('a change in another line still counts, and the same line twice is told apart by its place', async () => {
+    expect((await both(strip('11:11', { more: '<div>one</div>' }), strip('20:48', { more: '<div>two and more</div>' }))).share).toBeGreaterThan(NOISE)
+    expect((await both(strip('11:11') + strip('11:17'), strip('20:48') + strip('20:40'))).share).toBe(0)
+    expect((await both(strip('11:11'), strip('20:48') + strip('20:40'))).share).toBeGreaterThan(NOISE)
+  })
+
+  test('only the line it stands in, and none that something lies over', async () => {
+    const narrow = await both(strip('11:11', { css: 'width:360px' }), strip('20:48', { css: 'width:360px' }))
+    expect(narrow.lines[0]).toHaveLength(1)
+    expect(narrow.lines[0][0]).not.toContain('gelöscht')
+    const over = '<p style="position:fixed;top:0;left:420px;width:200px;height:60px;margin:0;background:#fff">Gespeichert</p>'
+    expect((await both(strip('11:11') + over, strip('20:48') + over)).lines).toEqual([[], []])
+  })
+
+  test('a value alone on its line needs none', async () => {
+    expect((await both('<div>11:11</div>', '<div>20:48</div>')).lines).toEqual([[], []])
   })
 })
 
