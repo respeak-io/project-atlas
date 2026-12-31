@@ -1,4 +1,5 @@
 /** What the views work out, without a DOM. */
+import { moved } from '../../../src/differ.mjs'
 import type { Atlas, Cause, Commit, Diff, Edge, Finding, Part, Rect, Screen, Shared, Spot, Story } from '../ctx'
 
 /** The same screen elsewhere: other devices of this theme, other themes on this device. */
@@ -261,7 +262,7 @@ export function stepOf(c: Change, section: string, commits: readonly Commit[]): 
   const of = (x: Cause['was']): Screen | null | undefined => {
     if (!x) return x
     const sound = [x.shot, x.thumb].every((p) => typeof p === 'string' && !/^([/\\]|[a-z]+:)|\.\.|\\/i.test(p)) && x.size?.w > 0 && x.size?.h > 0
-    return sound ? { ...c.screen, checks: null, shot: x.shot, thumb: x.thumb, size: x.size, varies: Array.isArray(x.varies) ? x.varies : [], parts: Array.isArray(x.parts) ? x.parts : [] } : undefined
+    return sound ? { ...c.screen, checks: null, shot: x.shot, thumb: x.thumb, size: x.size, varies: Array.isArray(x.varies) ? x.varies : [], lines: Array.isArray(x.lines) ? x.lines : [], parts: Array.isArray(x.parts) ? x.parts : [] } : undefined
   }
   const [was, now] = [of(cause?.was), of(cause?.now)]
   return was === undefined || now === undefined || (!was && !now) ? undefined : { was, now }
@@ -329,13 +330,14 @@ const meet = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b
  */
 export function leftOut(was: Screen, now: Screen): { boxes: Rect[]; places: number } {
   const page = { x: 0, y: 0, w: Math.max(was.size.w, now.size.w), h: Math.max(was.size.h, now.size.h) }
-  const boxes = [...(was.varies ?? []), ...(now.varies ?? [])].filter((r) => r.w > 0 && r.h > 0 && meet(r, page))
+  const there = (r: Rect) => r.w > 0 && r.h > 0 && meet(r, page)
+  const boxes = [...(was.varies ?? []), ...(now.varies ?? [])].filter(there)
   let groups: Rect[][] = []
   for (const box of boxes) {
     const near = groups.filter((g) => g.some((o) => meet(o, box)))
     groups = [...groups.filter((g) => !near.includes(g)), [box, ...near.flat()]]
   }
-  return { boxes, places: groups.length }
+  return { boxes: [...boxes, ...moved(was, now).flat().filter(there)], places: groups.length }
 }
 
 /** A shared part in both captures. As in `differ`: when only its class was renamed, the one header is still the header. */
@@ -379,7 +381,8 @@ export function overlaid(was: Screen, now: Screen, parts: readonly string[] = []
     const [i, short, long, size] = by > 0 ? [0, a, b!, was.size] : [1, b, a!, now.size]
     gaps[i].push({ at: short ? short.y + short.h : Math.min(home(i, to(1 - i, long.y)), size.h), by: Math.abs(by) })
   }
-  const boxes = [was, now].flatMap((s, i) => [...(s.varies ?? []), ...pairs.flatMap((p) => p[i] ?? [])].map((r) => ({ x: r.x, w: r.w, y: to(i, r.y), h: to(i, r.y + r.h) - to(i, r.y) })))
+  const lines = moved(was, now)
+  const boxes = [was, now].flatMap((s, i) => [...(s.varies ?? []), ...lines[i], ...pairs.flatMap((p) => p[i] ?? [])].map((r) => ({ x: r.x, w: r.w, y: to(i, r.y), h: to(i, r.y + r.h) - to(i, r.y) })))
   const high = [was, now].map((s, i) => s.size.h + gaps[i].reduce((n, g) => n + g.by, 0))
   // On a page shorter than the window, what is left below the footer is no page: it only ends elsewhere now.
   const ends = pairs.some(([a, b]) => a && b && (a.y + a.h >= was.size.h - 2 || b.y + b.h >= now.size.h - 2))

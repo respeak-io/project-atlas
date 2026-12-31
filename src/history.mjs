@@ -291,8 +291,8 @@ export function shower(states, steps, last) {
     const taken = states[at]
     const s = taken?.atlas.screens.find((x) => x.id === id)
     if (!taken || !s) return null
-    const { size, varies, parts } = s
-    const more = { size, ...(varies ? { varies } : {}), ...(parts ? { parts } : {}) }
+    const { size, varies, lines, parts } = s
+    const more = { size, ...(varies ? { varies } : {}), ...(lines ? { lines } : {}), ...(parts ? { parts } : {}) }
     if (taken === last) return { shot: s.shot, thumb: s.thumb, ...more }
     const to = `${STEPS}/${at ? (steps[at - 1]?.sha ?? 'parted') : 'before'}/${id}`
     const [shot, thumb] = /** @type {const} */ (['shot', 'thumb']).map((k) => {

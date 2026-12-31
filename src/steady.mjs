@@ -8,7 +8,7 @@ import { existsSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs
 import { isAbsolute, join, relative } from 'node:path'
 import { launch } from './browser.mjs'
 import { compare } from './compare.mjs'
-import { differ } from './differ.mjs'
+import { differ, sourcesOf } from './differ.mjs'
 import { capture } from './engine/capture.mjs'
 import { alive } from './engine/ports.mjs'
 import { readAtlas } from './finish.mjs'
@@ -110,7 +110,7 @@ async function blame(pairs, dirs, atlas) {
       for (let pair = queue.shift(); pair; pair = queue.shift()) {
         const { was, now } = pair
         await page.goto(`${files.url}/none`).catch(() => {})
-        const sources = [was, now].map((s, i) => ({ url: `/${i ? 'now' : 'was'}/${s.shot}`, width: s.size.w, varies: s.varies, parts: s.parts }))
+        const sources = sourcesOf(was, now, [`/was/${was.shot}`, `/now/${now.shot}`])
         const got = /** @type {import('./verdict.mjs').Found & { places: Rect[] }} */ (await page.evaluate(`(${differ})(${JSON.stringify(sources)}, true)`))
         // After a page that grew, everything below only moved. What is highest up says the most.
         const places = got.places.sort(was.size.h === now.size.h ? (a, b) => b.w * b.h - a.w * a.h : (a, b) => a.y - b.y).slice(0, was.size.h === now.size.h ? MOST : 3)

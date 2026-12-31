@@ -24,7 +24,7 @@ import { alive, freePort, startServer } from './ports.mjs'
 import { recordPresses } from './presses.mjs'
 import { growWindow, lowerBars, raiseBars, scrollAtOnce, settle, trackRequests } from './settle.mjs'
 import { collectSpots } from './spots.mjs'
-import { boxes, collectVaries, MOST, varyingRules } from './varies.mjs'
+import { boxes, collectVaries, MOST, varyingRules, whole } from './varies.mjs'
 
 /**
  * @typedef {import('../format.mjs').Screen} Screen
@@ -478,7 +478,7 @@ class Way {
           actor, locale: st.locale, path: got.path, journey: job.run ? job.id : null, n,
           size: got.size, ...(got.window ? { window: got.window } : {}), clipped: got.clipped, shot: `screens/${key}/shot.png`, thumb: `screens/${key}/thumb.webp`,
           page: `screens/${key}/page.html`, spots: `screens/${key}/spots.json`, checks: got.checks,
-          notes: st.notes.splice(0), ...(got.varies.length ? { varies: got.varies } : {}), ...(got.parts ? { parts: got.parts } : {}), ...(got.modal ? { state: 'dialog' } : touched ? { state: 'pressed' } : {}),
+          notes: st.notes.splice(0), ...(got.varies.length ? { varies: got.varies } : {}), ...(got.lines.length ? { lines: got.lines } : {}), ...(got.parts ? { parts: got.parts } : {}), ...(got.modal ? { state: 'dialog' } : touched ? { state: 'pressed' } : {}),
         })
         const { refused } = st
         if (refused && new URL(page.url()).pathname === refused.path) run.refused.set(key, `${refused.status} at ${refused.path}`)
@@ -557,7 +557,7 @@ class Way {
       const modal = await page.evaluate(() => /** @type {any} */ (window).__atlasModal)
       const size = { w: view.width, h: height }
       const inner = page.viewportSize()?.height ?? view.height
-      const varies = await this.varies(page, key, fold, size)
+      const { varies, lines } = await this.varies(page, key, fold, size)
       const parts = await this.parts(page, fold, size)
       await page.evaluate(raiseBars)
       const checks = config.audit === false ? null : await audit(page).catch((e) => (st.notes.push(`not audited: ${said(e).split('\n')[0]}`), null))
@@ -571,7 +571,7 @@ class Way {
         if (to?.origin === own) s.href = to.pathname + to.search + to.hash
       }
       return {
-        spots, varies, parts, modal, checks, size, ...(inner === height ? {} : { window: inner }), clipped: tall > max || missing > 0,
+        spots, varies, lines, parts, modal, checks, size, ...(inner === height ? {} : { window: inner }), clipped: tall > max || missing > 0,
         path: home ? url.pathname + url.search + (/^#!?\//.test(url.hash) ? url.hash : '') : url.href,
       }
     } finally {
@@ -585,15 +585,15 @@ class Way {
   async varies(page, key, fold, size) {
     const { run } = this
     const { varies = [] } = run.config
-    if (varies === false) return []
+    if (varies === false) return { varies: [], lines: [] }
     const rules = run.rules.get(this.locale) ?? varyingRules({ locale: this.locale, base: run.world.base })
     run.rules.set(this.locale, rules)
-    const { marks, bad, found } = await page.evaluate(collectVaries, { rules, selectors: varies, fold })
+    const { marks, lines, bad, found } = await page.evaluate(collectVaries, { rules, selectors: varies, fold })
     for (const s of bad) if (!run.varied.has(s)) run.log(`! varies: the browser does not understand the selector ${s}, so it is left out`)
     for (const s of [...bad, ...found]) run.varied.add(s)
     const all = boxes(marks, size)
     if (all.length > MOST) run.log(`! ${key}: ${all.length} places differ in every capture, more than the ${MOST} an atlas keeps. Below y ${all[MOST].y} they count as changes. Name the whole table in \`varies\`, or lower maxHeight`)
-    return all.slice(0, MOST)
+    return { varies: all.slice(0, MOST), lines: whole(lines, size) }
   }
 
   /** @param {Page} page @param {boolean} fold @param {{ w: number, h: number }} size */

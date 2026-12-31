@@ -112,6 +112,16 @@ describe('the parts of a page', () => {
     expect(await keys(page('box-sizing:border-box;width:100vw;height:100vh;max-width:none;max-height:none;border:0;background:white'))).toEqual([])
   })
 
+  test('says when something lies over some of it', async () => {
+    const page = (/** @type {string} */ extra) => `<header style="${bar}">H</header>${prose(2)}${extra}`
+    const over = async (/** @type {string} */ extra) => (await partsOf(page(extra)))[0].map((p) => p.over)
+    expect(await over('')).toEqual([undefined])
+    // The veil alone is enough.
+    expect(await over('<dialog>Sure?</dialog><script>document.querySelector("dialog").showModal()</script>')).toEqual([true])
+    expect(await over('<div style="position:fixed;inset:0;background:#0008"></div>')).toEqual([true])
+    expect(await over('<div style="position:fixed;top:20px;right:0;width:300px;height:60px;background:#fff">Saved</div>')).toEqual([true])
+  })
+
   test('a key that is the same on every screen and after the next build', async () => {
     const all = [
       ['class="site-header active scrolled is-open css-1x2y3z"', 'header.site-header'],
@@ -364,6 +374,18 @@ describe('a shared part that differs far more on one screen', () => {
     // A new entry in a menu as tall as the page, and another colour for all of it.
     expect(changed(told([700, 2, 700], [3500, 0.4, 3500], [3500, 0.4, 3500]))).toEqual([])
     expect(changed(told([700, 100, 700], [700, 100, 700], [3500, 100, 3500]))).toEqual([])
+  })
+})
+
+describe('the screen a shared part is shown on', () => {
+  test('is one where nothing lies over it, in either capture', () => {
+    const bar = { key: 'header', name: 'Header', x: 0, y: 0, w: 1000, h: 50 }
+    const screen = (/** @type {string} */ id, over = false) => ({ id, screen: id, device: 'desktop', journey: id, n: 0, size: { w: 1000, h: 700 }, parts: [{ ...bar, ...(over ? { over: true } : {}) }] })
+    const atlas = (/** @type {any[]} */ screens, /** @type {string} */ commit) => /** @type {any} */ ({ capturedAt: commit, commit, branch: null, screens, failed: [] })
+    const ids = ['asks', 'asked', 'free']
+    const { diff } = judge(atlas(ids.map((id) => screen(id, id === 'asked')), 'a'), atlas(ids.map((id) => screen(id, id === 'asks')), 'b'))
+    const found = new Map(ids.map((id) => [id, { share: 0, ignored: 0, parts: [{ key: 'header', name: 'Header', share: 3, whole: 1 }] }]))
+    expect(diff(found).shared?.[0].screens).toEqual(['free', 'asks', 'asked'])
   })
 })
 

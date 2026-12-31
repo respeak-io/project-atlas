@@ -2,7 +2,7 @@
 import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { launch } from './browser.mjs'
-import { differ } from './differ.mjs'
+import { differ, sourcesOf } from './differ.mjs'
 import { readAtlas } from './finish.mjs'
 import { Problem } from './problem.mjs'
 import { serve } from './serve.mjs'
@@ -25,10 +25,7 @@ export async function compare(before, after, o) {
       await page.goto(`${files.url}/after/none`).catch(() => {})
       for (let pair = pairs.shift(); pair; pair = pairs.shift()) {
         const [was, now] = pair
-        const got = await page.evaluate(differ, [
-          { url: `/before/${was.shot}`, width: was.size.w, varies: was.varies, parts: was.parts },
-          { url: `/after/${now.shot}`, width: now.size.w, varies: now.varies, parts: now.parts },
-        ])
+        const got = await page.evaluate(differ, sourcesOf(was, now, [`/before/${was.shot}`, `/after/${now.shot}`]))
         if (got.broken !== undefined) throw new Problem(`${now.id}: its picture in ${got.broken.startsWith('/before/') ? before : after} is missing or damaged. Capture it again.`)
         found.set(now.id, got)
       }

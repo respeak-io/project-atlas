@@ -278,9 +278,10 @@ it hides nothing.
 
 - A name or an order that is random in the seed: give it fixed names, and rows made in the same moment
   distinct times to sort by.
-- Words behind a value move with its width: `running until 12:47. What you enter …`. The box covers the time
-  only, so the rest of the line differs by a pixel. Digits of equal width (`font-variant-numeric: tabular-nums`)
-  help, or `varies` for the whole line. The columns of a table move the same way.
+- The words beside a time, a date or an id move with its width: `running until 12:47. What you enter …`. A line in
+  which nothing else is different, neither a word nor a colour, counts as the same. What is not text still counts, for
+  example an icon behind it, and so does a word that no longer fits on the line, or the columns of a table. Digits of
+  equal width (`font-variant-numeric: tabular-nums`) help, or `varies` for the whole line.
 - "The same text" means that something moved, or a picture was not there yet.
 
 ## Header, footer, menu
@@ -311,6 +312,8 @@ run and stops nothing. The name also tells the part from others, so keep it: und
   differs on one screen more than twice as much as usual: every header has a new link, and one also says that the
   session has expired.
 - `varies` works inside parts too.
+- A part is shown on a screen where nothing lies over it, no dialog and no message, if there is one among those it
+  differs on.
 - Both captures need parts. With an atlas from before there were any, whole pictures are compared, and so they are for
   a screen that has no part at all in one of the two.
 - What a comparison cannot tell: a bar at the lower edge that grew and now covers more of a picture taken with

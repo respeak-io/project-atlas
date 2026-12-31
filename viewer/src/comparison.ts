@@ -1,5 +1,5 @@
 /** This atlas against an earlier one: read from diff.json, or worked out here, a few screens at a time. */
-import { differ } from '../../src/differ.mjs'
+import { differ, sourcesOf } from '../../src/differ.mjs'
 import { type Found, isSame, judge } from '../../src/verdict.mjs'
 import type { Atlas, Diff, Screen } from './ctx'
 
@@ -165,7 +165,7 @@ export class Comparison {
       const [was, now] = pair
       const { at } = this.both!
       const urls = [at.earlier + was.shot, at.later + now.shot]
-      const got = await lane.ask([{ url: urls[0], width: was.size.w, varies: was.varies, parts: was.parts }, { url: urls[1], width: now.size.w, varies: now.varies, parts: now.parts }])
+      const got = await lane.ask(sourcesOf(was, now, urls))
       const gone = got.broken !== undefined && (await this.replaced())
       if (turn !== this.turn) return
       if (gone) return this.giveUp()

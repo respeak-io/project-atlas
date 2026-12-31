@@ -50,6 +50,7 @@ function doubts(atlas, all) {
 export function judge(before, after, { sameConfig = false } = {}) {
   const was = new Map(before.screens.map((s) => [s.id, s]))
   const now = new Set(after.screens.map((s) => s.id))
+  const is = new Map(after.screens.map((s) => [s.id, s]))
   const all = [...before.screens, ...after.screens]
   const [lostThen, lostNow] = [doubts(before, all), doubts(after, all)]
   const gone = before.screens.filter((s) => !now.has(s.id))
@@ -79,7 +80,9 @@ export function judge(before, after, { sameConfig = false } = {}) {
     return new Map([...parts].filter(([, p]) => p.all.length > 1 && p.all.length * 2 >= p.have).flatMap(([id, { all, have, ...p }]) => {
       const [share, size] = [middle(all.map((o) => o.share)), middle(all.map((o) => o.size))]
       const far = (/** @type {typeof all[0]} */ o) => o.share > 2 * share && o.share > share + NOISE && o.size > 2 * size
-      const usual = all.filter((o) => !far(o))
+      // Where it can be seen as a whole comes first: that is the screen it is shown on.
+      const hidden = (/** @type {{ id: string }} */ o) => [was, is].some((x) => x.get(o.id)?.parts?.some((q) => q.key === p.key && q.over))
+      const usual = all.filter((o) => !far(o)).sort((a, b) => Number(hidden(a)) - Number(hidden(b)))
       return usual.length > 1 ? [[id, { ...p, screens: usual.map((o) => o.id), changed: Math.max(...usual.map((o) => o.share)), beyond: all.filter(far).map((o) => o.id) }]] : []
     }))
   }
